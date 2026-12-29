@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="cn.imu.schedule"
+    android:versionCode="58"
+    android:versionName="4.29.3">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <!-- 仅用于直连内蒙古大学教务系统 (*.imu.edu.cn) 导入课表、考试与校历 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="内大课表"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:hardwareAccelerated="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".JwxtImportActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" />
+
+    </application>
+</manifest>
