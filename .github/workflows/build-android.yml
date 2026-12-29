@@ -48,14 +48,14 @@ jobs:
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KEYSTORE_PASS: ${{ secrets.SIGNING_STORE_PASS }}
           KEY_PASS: ${{ secrets.SIGNING_KEY_PASS }}
-          APK_OUTPUT_NAME: IMU_Schedule_v4.29.3_Release.apk
+          APK_OUTPUT_NAME: IMU_Schedule_v4.29.4_Release.apk
         run: python3 build.py
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: imu-schedule-apk
-          path: build/IMU_Schedule_v4.29.3_Release.apk
+          path: build/IMU_Schedule_v4.29.4_Release.apk
           retention-days: 7
 
       - name: Publish APK on version tag
@@ -64,7 +64,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          APK="build/IMU_Schedule_v4.29.3_Release.apk"
+          APK="build/IMU_Schedule_v4.29.4_Release.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else

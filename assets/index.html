@@ -21,7 +21,7 @@
       --glass-border: rgba(255,255,255,0.78);
       --tab-bg: rgba(212,224,246,0.72);
       --row-h: 60px;
-      --col-gap: 0.9px;
+      --col-gap: 1px;
       --time-w: 40px;
       --card-radius: 6px;
       --bg-blur: 0px;
@@ -47,12 +47,13 @@
 
     html,body {
       height: 100%;
-      font-family: -apple-system,BlinkMacSystemFont,"PingFang SC","MiSans","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","MiSans","HarmonyOS Sans SC","OPPOSans","VivoSans","Noto Sans CJK SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
       color: var(--text-main);
       overflow: hidden;
       overscroll-behavior: none;
       user-select: none;
-      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      -webkit-text-size-adjust: 100%;
     }
 
     .wallpaper-bg {
@@ -202,6 +203,9 @@
       display: flex;
       width: 100%;
       height: 100%;
+    }
+
+    .pager-track-all.swiping {
       will-change: transform;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -249,13 +253,13 @@
     }
 
     .day-hd .dn {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--grid-muted);
     }
 
     .day-hd .dd {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 400;
       color: var(--grid-muted);
       font-variant-numeric: tabular-nums;
@@ -310,7 +314,7 @@
     }
 
     .t-hm {
-      font-size: 9.5px;
+      font-size: 10px;
       color: var(--grid-sub);
       line-height: 1.24;
       font-variant-numeric: tabular-nums;
@@ -345,7 +349,7 @@
       left: 0;
       right: 0;
       border-radius: var(--card-radius);
-      padding: 4px 3.5px 3.5px;
+      padding: 4px;
       cursor: pointer;
       overflow: hidden;
       display: flex;
@@ -518,7 +522,7 @@
     }
 
     .cc-name {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
       line-height: 1.22;
       word-break: break-word;
@@ -537,7 +541,7 @@
     }
 
     .cc-room {
-      font-size: 9.2px;
+      font-size: 10px;
       font-weight: 400;
       line-height: 1.18;
       margin-top: 2px;
@@ -3158,7 +3162,7 @@
             root.style.setProperty('--tab-bg', S.settings.customBg ? 'rgba(244,247,252,0.82)' : wp.tab);
             root.style.setProperty('--row-h', S.settings.rowH + 'px');
             const cw = Math.max(80, Math.min(100, Number(S.settings.cardWidth ?? 98)));
-            const colGap = ((100 - cw) * 0.45).toFixed(1);
+            const colGap = Math.round((100 - cw) * 0.45);
             root.style.setProperty('--col-gap', colGap + 'px');
             root.style.setProperty('--card-radius', S.settings.radius + 'px');
             root.style.setProperty('--bg-blur', S.settings.blur + 'px');
@@ -3609,8 +3613,8 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
                 const isInWeek = cl.primary.active;
                 const extra = cl.items.length - 1;
                 const oe = detectOddEven(c.weeks);
-                const topPx = (c.start - 1) * rowH + 1.8;
-                const hPx = Math.max(18, (c.end - c.start + 1) * rowH - 3.6);
+                const topPx = (c.start - 1) * rowH + 2;
+                const hPx = Math.max(18, (c.end - c.start + 1) * rowH - 4);
                 let styleStr = `top:${topPx}px;height:${hPx}px;`;
                 if (isInWeek) {
                   const pal = palList[safeColorIdx(c.colorIdx) % palList.length];
@@ -3693,15 +3697,37 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
               if (panes[i].style.visibility !== vis) panes[i].style.visibility = vis;
             }
           }
+          function settleTrackCrisp(track, wk) {
+            if (!track) return;
+            const px = Math.round(-(wk - 1) * getVpWidth());
+            currentTrackX = px;
+            track.classList.remove('swiping');
+            track.style.transition = 'none';
+            track.style.transform = `translateX(${px}px)`;
+          }
           function scrollToWeek(wk, smooth = false) {
             const track = document.getElementById('pagerTrackAll');
             if (!track) return;
             clearActiveSwipeEnd();
             updatePaneVisibility(wk);
             const w = getVpWidth();
-            currentTrackX = -(wk - 1) * w;
-            track.style.transition = smooth ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-            track.style.transform = `translate3d(${-(wk - 1) * 100}%, 0, 0)`;
+            const px = Math.round(-(wk - 1) * w);
+            currentTrackX = px;
+            if (!smooth) {
+              settleTrackCrisp(track, wk);
+              return;
+            }
+            track.classList.add('swiping');
+            track.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+            track.style.transform = `translate3d(${px}px, 0, 0)`;
+            const onEnd = ev => {
+              if (ev.target !== track || ev.propertyName !== 'transform') return;
+              clearActiveSwipeEnd();
+              settleTrackCrisp(track, viewWeek);
+            };
+            activeSwipeEndTrack = track;
+            activeSwipeEndHandler = onEnd;
+            track.addEventListener('transitionend', onEnd);
           }
           function renderSchedulePage() {
             const sc = curSched();
@@ -3728,9 +3754,8 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
               frag.appendChild(pane);
             }
             track.appendChild(frag);
-            track.style.transition = 'none';
-            track.style.transform = `translate3d(${-(viewWeek - 1) * 100}%, 0, 0)`;
             vp.appendChild(track);
+            settleTrackCrisp(track, viewWeek);
             const snapWk = viewWeek;
             requestAnimationFrame(() => setTimeout(() => updatePaneVisibility(snapWk), 16));
           }
@@ -3796,8 +3821,9 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
                   totalWks = curSched().totalWeeks;
                   const isSmooth = S.settings.swipeMode !== 'snap';
                   const visX = isSmooth ? getVisualX(track, cachedW) : -(viewWeek - 1) * cachedW;
+                  track.classList.add('swiping');
                   track.style.transition = 'none';
-                  track.style.transform = `translate3d(${visX}px, 0, 0)`;
+                  track.style.transform = `translate3d(${Math.round(visX)}px, 0, 0)`;
                   baseX = curX = currentTrackX = visX;
                   startX = e.touches[0].clientX;
                   startY = e.touches[0].clientY;
@@ -3843,7 +3869,7 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
                       requestAnimationFrame(() => {
                           track._rafPending = false;
                           if (dragging && axis === 'x') {
-                            track.style.transform = `translate3d(${curX}px, 0, 0)`;
+                            track.style.transform = `translate3d(${Math.round(curX)}px, 0, 0)`;
                           }
                       });
                     }
@@ -3893,12 +3919,11 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
                 viewWeek = targetWk;
                 updatePaneVisibility(targetWk);
                 updateScheduleHeader();
-                const targetX = -(targetWk - 1) * w;
+                const targetX = Math.round(-(targetWk - 1) * w);
                 const remDist = Math.abs(targetX - curX);
                 currentTrackX = targetX;
                 if (remDist < 0.5) {
-                  track.style.transition = 'none';
-                  track.style.transform = `translate3d(${-(viewWeek - 1) * 100}%, 0, 0)`;
+                  settleTrackCrisp(track, viewWeek);
                   return;
                 }
                 const speed = Math.abs(vel);
@@ -3908,6 +3933,7 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
                 } else {
                   dur = Math.round(Math.max(175, Math.min(245, 235 - speed * 55)));
                 }
+                track.classList.add('swiping');
                 track.style.transition = `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1)`;
                 track.style.transform = `translate3d(${targetX}px, 0, 0)`;
                 const onEnd = ev => {
@@ -3915,8 +3941,7 @@ ${isPast ? '' : `<div class="ex-days-unit">${days === 0 ? '加油' : '天后'}</
                   if (ev.target !== track || ev.propertyName !== 'transform') return;
                   clearActiveSwipeEnd();
                   if (!dragging) {
-                    track.style.transition = 'none';
-                    track.style.transform = `translate3d(${-(viewWeek - 1) * 100}%, 0, 0)`;
+                    settleTrackCrisp(track, viewWeek);
                   }
                 };
                 activeSwipeEndTrack = track;

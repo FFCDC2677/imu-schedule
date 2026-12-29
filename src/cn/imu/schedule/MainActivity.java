@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
         s.setSaveFormData(false);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
+        s.setTextZoom(100);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
 

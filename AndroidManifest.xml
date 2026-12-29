@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="cn.imu.schedule"
-    android:versionCode="58"
-    android:versionName="4.29.3">
+    android:versionCode="59"
+    android:versionName="4.29.4">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <!-- 仅用于直连内蒙古大学教务系统 (*.imu.edu.cn) 导入课表、考试与校历 -->
